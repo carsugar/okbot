@@ -14,7 +14,14 @@ export const legStartValue = (leg) => (leg === undefined ? '' : String(leg));
 export const italic = (body) => body.split('\n').map((line) => (line.trim() ? `*${line.trim()}*` : line)).join('\n');
 export const separator = () => ({ type: 14, divider: true, spacing: 2 });
 export const gallery = (url) => ({ type: 12, items: [{ media: { url } }] });
-export const card = (parts) => ({ component: { type: 17, accent_color: accentFor(parts), components: parts.filter(Boolean) } });
+// A small gap with no line, put above a picture that follows text so it does not sit right on it.
+const gap = () => ({ type: 14, divider: false, spacing: 1 });
+const withGaps = (parts) =>
+  parts.flatMap((part, i) => (part.type === 12 && i > 0 && [10, 9].includes(parts[i - 1].type) ? [gap(), part] : [part]));
+export const card = (parts) => {
+  const shown = parts.filter(Boolean);
+  return { component: { type: 17, accent_color: accentFor(parts), components: withGaps(shown) } };
+};
 
 // Outputs a template makes:
 //   { kind: 'card', key, tag, label, embed, title, description }  a link card plus its tag
