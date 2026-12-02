@@ -283,3 +283,8 @@ test('option instructions tag is named for the side, like rock-start', () => {
   const [o] = run('detourpart', { side: 'Sweet Suite', body: 'Go.' });
   assert.equal(o.tag, 'sweetsuite-start');
 });
+
+test('option instructions can have several tags for one side by typing a tag name', () => {
+  const [o] = run('detourpart', { side: 'Rock', tagName: 'rock-task-2', body: 'Go.' });
+  assert.equal(o.tag, 'rock-task-2');
+});

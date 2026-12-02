@@ -12,7 +12,7 @@ export const detourPart = {
   id: 'detourpart',
   label: 'Detour: Option Instructions',
   needs: [],
-  hint: 'Make one for each side of the detour. It is only the basic embed layout, and the tag is named for the side, like rock-start. Fill in the side and the text to see the card.',
+  hint: 'Make one for each side of the detour. It is only the basic embed layout, and the tag defaults to the side name plus -start, like rock-start. Fill in the side and the text to see the card.',
   initial: ({ leg }) => ({ tagName: '', leg: legStartValue(leg), side: '', title: '', body: '', image: '' }),
   describe: (d) => [d.side?.trim(), d.title?.trim() || (d.body.length > 40 ? `${d.body.slice(0, 40)}…` : d.body)].filter(Boolean).join(': '),
   draftKey: (d) => (tagFor(d) ? `detourpart:${tagFor(d)}` : null),
@@ -24,7 +24,8 @@ export const detourPart = {
       id: 'part',
       title: 'Detour part',
       inputs: [
-        ['side', 'Which side of the detour', 50, true, undefined, 'e.g. Rock', 'The option name. Names the tag, like rock-start, and labels the /edit_clue list.'],
+        ['side', 'Which side of the detour', 50, true, undefined, 'e.g. Rock', 'The option name. Labels the /edit_clue list, and names the tag if you leave the tag name blank.'],
+        ['tagName', 'Tag name (optional)', 50, false, undefined, 'e.g. rock-task-2', 'Blank gives sidename-start, like rock-start. Use a different name for each extra tag.'],
         ['title', 'Heading (optional)', 100, false, undefined, 'e.g. Climb the wall', 'Shown big under the banner, and used to label the /edit_clue list.'],
         ['body', 'Text', 2000, true, 'paragraph', 'What teams read at this part of the detour...'],
         ['image', 'Image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'Shown under the text. Leave blank for none.'],
