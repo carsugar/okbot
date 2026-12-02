@@ -5,9 +5,9 @@ const slug = (name = '') => name.toLowerCase().replace(/[^a-z0-9]/g, '');
 // The tag is made from the side's name, like rock-start. One saved with a tag name typed keeps it.
 const tagFor = (d) => d.tagName?.trim() || (slug(d.side) ? `${slug(d.side)}-start` : '');
 
-// A later part of a detour (what teams get after starting an option): the detour banner, an
-// text and an optional image. Carlbot cannot send cards from its
-// slash commands, so this makes them as link-preview tags like the others.
+// A later part of a detour (what teams get after starting an option): the detour banner, then
+// the text and an optional image. Carlbot cannot send cards from its slash commands, so this
+// makes them as link-preview tags like the others.
 export const detourPart = {
   id: 'detourpart',
   label: 'Detour: Option Instructions',
