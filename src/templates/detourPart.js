@@ -1,6 +1,10 @@
 import { bannerImage } from '../legStartCard.js';
 import { legStartValue, TEST_PREFIX, italic, card, gallery, text, separator, cardOutput } from './common.js';
 
+const slug = (name = '') => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+// The tag is made from the side's name, like rock-start. One saved with a tag name typed keeps it.
+const tagFor = (d) => d.tagName?.trim() || (slug(d.side) ? `${slug(d.side)}-start` : '');
+
 // A later part of a detour (what teams get after starting an option): the detour banner, an
 // optional heading, then the text and an optional image. Carlbot cannot send cards from its
 // slash commands, so this makes them as link-preview tags like the others.
@@ -8,19 +12,19 @@ export const detourPart = {
   id: 'detourpart',
   label: 'Detour: Option Instructions',
   needs: [],
-  hint: 'Make one for each side of the detour. It is only the basic embed layout. Fill in the tag name and the text to see the card.',
-  initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), side: '', title: '', body: '', image: '' }),
+  hint: 'Make one for each side of the detour. It is only the basic embed layout, and the tag is named for the side, like rock-start. Fill in the side and the text to see the card.',
+  initial: ({ leg }) => ({ tagName: '', leg: legStartValue(leg), side: '', title: '', body: '', image: '' }),
   describe: (d) => [d.side?.trim(), d.title?.trim() || (d.body.length > 40 ? `${d.body.slice(0, 40)}…` : d.body)].filter(Boolean).join(': '),
-  draftKey: (d) => (d.tagName ? `detourpart:${d.tagName}` : null),
-  ready: (d) => Boolean(d.tagName && d.body),
+  draftKey: (d) => (tagFor(d) ? `detourpart:${tagFor(d)}` : null),
+  savedTag: tagFor,
+  ready: (d) => Boolean(tagFor(d) && d.body),
   menus: () => [],
   sections: () => [
     {
       id: 'part',
       title: 'Detour part',
       inputs: [
-        ['tagName', 'Tag name', 50, true, undefined, 'e.g. rock-start, rock-task-2', 'One per side of the detour. Just the embed layout (banner, heading, text, image).'],
-        ['side', 'Which side of the detour', 50, true, undefined, 'e.g. Rock', 'The option name. Only used to label and sort the /edit_clue list.'],
+        ['side', 'Which side of the detour', 50, true, undefined, 'e.g. Rock', 'The option name. Names the tag, like rock-start, and labels the /edit_clue list.'],
         ['title', 'Heading (optional)', 100, false, undefined, 'e.g. Climb the wall', 'Shown big under the banner, and used to label the /edit_clue list.'],
         ['body', 'Text', 2000, true, 'paragraph', 'What teams read at this part of the detour...'],
         ['image', 'Image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'Shown under the text. Leave blank for none.'],
@@ -30,8 +34,8 @@ export const detourPart = {
   ],
   outputs: (d, origin) => [
     cardOutput({
-      key: `detourpart:${d.tagName}`,
-      tag: `${TEST_PREFIX}${d.tagName}`,
+      key: `detourpart:${tagFor(d)}`,
+      tag: `${TEST_PREFIX}${tagFor(d)}`,
       label: 'Detour option instructions tag',
       embed: card([
         gallery(bannerImage(origin, 'detour')),
