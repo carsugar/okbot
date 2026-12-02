@@ -273,3 +273,8 @@ test('detour option instructions is a detour-banner card with an optional headin
   const [bare] = run('detourpart', { tagName: 'rock-3', body: 'Next.' });
   assert.doesNotMatch(cardText(bare), /^#/m);
 });
+
+test('option instructions are listed under their side of the detour', () => {
+  assert.equal(TEMPLATES.detourpart.describe({ side: 'Rock', title: 'Climb', body: 'x' }), 'Rock: Climb');
+  assert.equal(TEMPLATES.detourpart.describe({ body: 'x' }), 'x');
+});
