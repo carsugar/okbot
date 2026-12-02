@@ -14,7 +14,7 @@ test('create_clue offers every template as a choice and only needs the type', ()
   assert.deepEqual(TEMPLATE_CHOICES.map((c) => c.value), Object.keys(TEMPLATES));
   const type = CREATE_CLUE_COMMAND.options.find((o) => o.name === 'type');
   assert.equal(type.required, true);
-  assert.equal(type.choices.length, 6);
+  assert.equal(type.choices.length, 7);
   assert.deepEqual(CREATE_CLUE_COMMAND.options.map((o) => o.name), ['type']);
 });
 
@@ -263,4 +263,13 @@ test('travel is described as FROM → DEST in the edit list when it has a starti
 test('a task is listed by its task name when it has one', () => {
   assert.equal(TEMPLATES.task.describe({ taskName: 'Rehearse', body: 'Long task text here' }), 'Rehearse');
   assert.equal(TEMPLATES.task.describe({ body: 'Short' }), 'Short');
+});
+
+test('detour part is a detour-banner card with an optional heading', () => {
+  const [o] = run('detourpart', { tagName: 'rock-2', title: 'Climb the wall', body: 'Go up.', image: 'https://x.dev/a.png' });
+  assert.match(cardText(o), /# CLIMB THE WALL/);
+  assert.match(cardText(o), /\*Go up\.\*/);
+  assert.match(JSON.stringify(o.embed), /detour/);
+  const [bare] = run('detourpart', { tagName: 'rock-3', body: 'Next.' });
+  assert.doesNotMatch(cardText(bare), /^#/m);
 });

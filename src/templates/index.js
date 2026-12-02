@@ -3,7 +3,8 @@ import { task } from './task.js';
 import { travel } from './travel.js';
 import { roadblock } from './roadblock.js';
 import { detour } from './detour.js';
+import { detourPart } from './detourPart.js';
 import { pitstop } from './pitstop.js';
 
-export const TEMPLATES = Object.fromEntries([legStart, task, travel, roadblock, detour, pitstop].map((t) => [t.id, t]));
+export const TEMPLATES = Object.fromEntries([legStart, task, travel, roadblock, detour, detourPart, pitstop].map((t) => [t.id, t]));
 export const TEMPLATE_CHOICES = Object.values(TEMPLATES).map((t) => ({ name: t.label, value: t.id }));
