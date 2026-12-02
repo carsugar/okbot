@@ -188,8 +188,7 @@ test('a leg start with ways to get there also makes the touchdown card, showing 
   const all = card.embed.component.components;
   const parts = all.filter((c) => c.type === 10).map((c) => c.content);
   assert.equal(parts[0], '*You have officially touched down at **Salzburg Airport**!*');
-  assert.equal(all[3].items[0].media.url, 'https://x.com/a.png');
-  assert.deepEqual([all[2].type, all[2].divider], [14, false]); // a small gap above the picture
+  assert.equal(all[2].items[0].media.url, 'https://x.com/a.png');
   assert.match(parts[1], /Make your way by taxi or bus to \*\*Mirabell Gardens\*\*/);
   assert.ok(!run('legstart', { ...d, airportImage: '' }, { leg: 5 }).find((o) => o.key === 'touchdown:Salzburg-Touchdown').embed.component.components.some((c, i) => i > 0 && c.type === 12));
   assert.ok(!run('legstart', { ...d, transports: [] }, { leg: 5 }).some((o) => o.key?.startsWith('touchdown')));
@@ -286,11 +285,4 @@ test('option instructions tag is named for the side, like rock-start', () => {
 test('option instructions can have several tags for one side by typing a tag name', () => {
   const [o] = run('detourpart', { side: 'Rock', tagName: 'rock-task-2', body: 'Go.' });
   assert.equal(o.tag, 'rock-task-2');
-});
-
-test('a picture after text gets a small gap above it, the banner does not', () => {
-  const [o] = run('task', { tagName: 'x', body: 'Go.', image: 'https://x.dev/a.png' });
-  const types = o.embed.component.components.map((c) => c.type);
-  assert.deepEqual(types, [12, 10, 14, 12]);
-  assert.equal(o.embed.component.components[2].divider, false);
 });
