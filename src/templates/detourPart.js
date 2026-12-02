@@ -6,7 +6,7 @@ import { legStartValue, TEST_PREFIX, italic, card, gallery, text, separator, car
 // slash commands, so this makes them as link-preview tags like the others.
 export const detourPart = {
   id: 'detourpart',
-  label: 'Detour: Full Option Instructions',
+  label: 'Detour: Option Instructions',
   needs: [],
   hint: 'Make one for each side of the detour. It is only the basic embed layout. Fill in the tag name and the text to see the card.',
   initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), title: '', body: '', image: '' }),
