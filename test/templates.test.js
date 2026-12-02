@@ -265,7 +265,7 @@ test('a task is listed by its task name when it has one', () => {
   assert.equal(TEMPLATES.task.describe({ body: 'Short' }), 'Short');
 });
 
-test('detour extra instructions is a detour-banner card with an optional heading', () => {
+test('detour full option instructions is a detour-banner card with an optional heading', () => {
   const [o] = run('detourpart', { tagName: 'rock-2', title: 'Climb the wall', body: 'Go up.', image: 'https://x.dev/a.png' });
   assert.match(cardText(o), /# CLIMB THE WALL/);
   assert.match(cardText(o), /\*Go up\.\*/);
