@@ -259,3 +259,8 @@ test('travel is described as FROM → DEST in the edit list when it has a starti
   assert.equal(TEMPLATES.travel.describe({ tagName: 'a', dest: 'Ice Garden', fromPlace: 'Dopamine Hotel' }), 'Dopamine Hotel → Ice Garden');
   assert.equal(TEMPLATES.travel.describe({ tagName: 'a', dest: 'Ice Garden' }), 'Ice Garden');
 });
+
+test('a task is listed by its task name when it has one', () => {
+  assert.equal(TEMPLATES.task.describe({ taskName: 'Rehearse', body: 'Long task text here' }), 'Rehearse');
+  assert.equal(TEMPLATES.task.describe({ body: 'Short' }), 'Short');
+});
