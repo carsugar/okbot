@@ -28,9 +28,9 @@ test('a saved clue reads with its leg, kind and what it is about', () => {
   const pit = { ...TEMPLATES.pitstop.initial({ leg: 3 }), type: 'pitstop', location: 'Embalse Yeso' };
   assert.equal(clueLabel(pit), 'Leg 3 · Pit Stop · Embalse Yeso');
   const leg = { ...TEMPLATES.legstart.initial({ leg: 2 }), type: 'legstart', depCity: 'Santiago, Chile', destCity: 'Lima, Peru' };
-  assert.equal(clueLabel(leg), 'Leg 2 · Leg Start · Santiago, Chile to Lima, Peru');
+  assert.equal(clueLabel(leg), 'Leg 2 · Route Info: Leg Start · Santiago, Chile to Lima, Peru');
   const travel = { ...TEMPLATES.travel.initial({}), type: 'travel', tagName: 'cdm', dest: 'Cajón Del Maipo' };
-  assert.equal(clueLabel(travel), 'Travel · Cajón Del Maipo');
+  assert.equal(clueLabel(travel), 'Route Info: Travel · Cajón Del Maipo');
   assert.ok(clueLabel({ ...rb, title: 'x'.repeat(200) }).length <= 100);
   assert.equal(clueLabel({ type: 'nope' }), '');
 });
@@ -38,4 +38,9 @@ test('a saved clue reads with its leg, kind and what it is about', () => {
 test('a leg start saved before the touchdown fields existed is still found by its tag', () => {
   const old = { type: 'legstart', leg: '5', depCity: 'A, X', destCity: 'B, Y', flightTime: '2 hours' };
   assert.equal(tagOf(old), 'leg-5');
+});
+
+test('a blank template reads as Route Info: General in the list', () => {
+  const t = { ...TEMPLATES.task.initial({ leg: 4 }), type: 'task', tagName: 'x', taskName: 'Rehearse', body: 'b' };
+  assert.equal(clueLabel(t), 'Leg 4 · Route Info: General · Rehearse');
 });
