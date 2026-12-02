@@ -34,7 +34,7 @@ const sideText = (d, n) => {
 
 export const detour = {
   id: 'detour',
-  label: 'Detour',
+  label: 'Detour: Main Setup',
   needs: [],
   hint: 'Work through the steps below to see the cards.',
   // The checklist and what to do next: general details, then each side of the detour.
