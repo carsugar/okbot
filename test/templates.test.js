@@ -265,18 +265,16 @@ test('a task is listed by its task name when it has one', () => {
   assert.equal(TEMPLATES.task.describe({ body: 'Short' }), 'Short');
 });
 
-test('detour option instructions is a detour-banner card with an optional heading', () => {
-  const [o] = run('detourpart', { side: 'Rock', title: 'Climb the wall', body: 'Go up.', image: 'https://x.dev/a.png' });
-  assert.match(cardText(o), /# CLIMB THE WALL/);
+test('detour option instructions is a detour-banner card with the text and image', () => {
+  const [o] = run('detourpart', { side: 'Rock', body: 'Go up.', image: 'https://x.dev/a.png' });
   assert.match(cardText(o), /\*Go up\.\*/);
   assert.match(JSON.stringify(o.embed), /detour/);
-  const [bare] = run('detourpart', { side: 'River', body: 'Next.' });
-  assert.doesNotMatch(cardText(bare), /^#/m);
+  assert.doesNotMatch(cardText(o), /^#/m);
 });
 
 test('option instructions are listed under their side of the detour', () => {
-  assert.equal(TEMPLATES.detourpart.describe({ side: 'Rock', title: 'Climb', body: 'x' }), 'Rock: Climb');
-  assert.equal(TEMPLATES.detourpart.describe({ body: 'x' }), 'x');
+  assert.equal(TEMPLATES.detourpart.describe({ side: 'Rock', body: 'x' }), 'Rock: rock-start');
+  assert.equal(TEMPLATES.detourpart.describe({ side: 'Rock', tagName: 'rock-task-2', body: 'x' }), 'Rock: rock-task-2');
 });
 
 test('option instructions tag is named for the side, like rock-start', () => {
