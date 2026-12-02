@@ -247,3 +247,11 @@ test('the touchdown tag is the destination city with spaces as hyphens, plus -To
   const card = run('legstart', d, { leg: 5 }).find((o) => o.key?.startsWith('touchdown:'));
   assert.equal(card.tag, 'New-Delhi-Touchdown');
 });
+
+test('travel command prefix replaces the destination initials in the tags', () => {
+  const out = run('travel', { tagName: 'a1', dest: 'Plaza Mayor', cmdPrefix: 'route two', transports: ['taxi', 'bus'], t_taxi: '10 minutes, $20', t_bus: '30 minutes, $2' });
+  const all = JSON.stringify(out);
+  assert.match(all, /!route-two-Travel/);
+  assert.doesNotMatch(all, /!PM-/);
+  assert.ok(out.some((o) => o.tag?.endsWith('route-two-travel')));
+});

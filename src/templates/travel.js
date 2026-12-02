@@ -1,6 +1,7 @@
 import { bannerImage } from '../legStartCard.js';
 import { humanJoin, getInitials, travelCmdSuffix, travelVerb, buildIndividualCommand, TRAVEL_EMOJIS, TRAVEL_DURATION_LABELS } from '../tagTemplates.js';
 import SHORTCODES from '../emojiShortcodes.js';
+import { modalPages } from '../editorPanel.js';
 import { legStartValue, TEST_PREFIX, card, gallery, text, separator, cardOutput, extraOutput } from './common.js';
 
 export const TRANSPORTS = [
@@ -88,10 +89,16 @@ export const travel = {
   modalChoice: { key: 'transports', label: 'Ways to get there', options: TRANSPORTS, at: 3 },
   hint: 'Fill in the tag name to see the card.',
   extraPageLabel: 'Times and costs',
-  steps: (d) => [
-    { label: 'Details', done: Boolean(d.tagName) },
-    ...(d.dest && transportsOf(d).length ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
-  ],
+  steps: (d) => {
+    const costs = Boolean(d.dest && transportsOf(d).length);
+    const pages = modalPages(travel, d).length;
+    return [
+      { label: 'Details', done: Boolean(d.tagName) },
+      ...(costs ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
+      // Extra content and the command prefix spill onto a pop-up of their own when the costs page is full.
+      ...(pages > (costs ? 2 : 1) ? [{ label: 'Extra content and command prefix', optional: true, done: Boolean(d.extra || d.cmdPrefix) }] : []),
+    ];
+  },
   // With a destination and ways to get there, the Travel tag needs each one's time and cost.
   pending: (d) => {
     const missing = d.dest ? transportsOf(d).filter((t) => !parseTimeCost(d[`t_${t}`]).time) : [];
@@ -99,7 +106,7 @@ export const travel = {
       ? { page: 1, message: `press **Times and costs** and enter the time (and cost) for ${humanJoin(missing)}. The Travel tag and its commands need them.` }
       : null;
   },
-  initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), dest: '', extra: '', custom: '', customEmoji: '', transports: [] }),
+  initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), dest: '', extra: '', custom: '', customEmoji: '', cmdPrefix: '', transports: [] }),
   // A short description of a saved clue, for the /edit_clue list.
   describe: (d) => d.dest || d.tagName,
   draftKey: (d) => (d.tagName ? `travel:${d.tagName}` : null),
@@ -129,13 +136,15 @@ export const travel = {
       : []),
     { id: 'extra', title: 'Extra content', inputs: [
       ['extra', 'Extra content (optional)', 1000, false, 'paragraph', 'Additional travel information, warnings, etc...'],
+      ['cmdPrefix', 'Command prefix (optional)', 30, false, undefined, 'e.g. cdm-taxi-a', "Names the Travel tag and commands (!prefix-Travel). Blank uses the destination's initials."],
     ] },
   ],
   outputs(d, origin) {
     const kind = d.type === 'touchdown' ? 'touchdown' : 'travel';
     const banner = gallery(bannerImage(origin));
     const transports = transportsOf(d);
-    const inits = d.dest ? getInitials(d.dest) : '';
+    // The commands start with the prefix typed, so two routes to one place can have different tags.
+    const inits = (d.cmdPrefix ?? '').trim().replace(/\s+/g, '-') || (d.dest ? getInitials(d.dest) : '');
     const airport = d.airport ? `**${d.airport}**` : '';
     const routeParts = [banner, airport ? text(`*You have officially touched down at ${airport}!*`) : null, airport && d.airportImage ? gallery(d.airportImage) : null, d.extra ? text(`*${d.extra}*`) : null];
     if (d.dest) {

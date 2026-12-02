@@ -136,7 +136,7 @@ test('all the times and costs share one pop-up, one box per transport and one fo
   assert.equal(modalPages(travel, all).length, 3);
   assert.deepEqual(pagesOf(travel, all)[1].map((i) => i[0]), ['t_taxi', 't_bus', 't_walking', 't_tuk tuk', 'customEmoji']);
   const two = { ...travel.initial({ tag: 'x' }), transports: ['taxi', 'bus'] };
-  assert.deepEqual(pagesOf(travel, two)[1].map((i) => i[0]), ['t_taxi', 't_bus', 'extra']);
+  assert.deepEqual(pagesOf(travel, two)[1].map((i) => i[0]), ['t_taxi', 't_bus', 'extra', 'cmdPrefix']);
 });
 
 test('leg-based cards ask for the leg number in the pop-up and are not ready without a number', () => {
