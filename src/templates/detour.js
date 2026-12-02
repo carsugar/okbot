@@ -80,7 +80,6 @@ export const detour = {
           text(`*${sideText(d, n)}*`),
           d[`img${n}`] ? gallery(d[`img${n}`]) : null,
           text(`*If you'd like to perform this side of the detour, use the command \`!${cap(cmd)}-Start\`.*`),
-          text(`*If you would like to switch, use the command \`!${switchShown}\`.*`),
         ]),
         title: `Detour: ${name}`,
         description: d.name1,
