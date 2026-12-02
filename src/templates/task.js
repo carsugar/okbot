@@ -3,9 +3,9 @@ import { legStartValue, TEST_PREFIX, italic, card, gallery, text, cardOutput } f
 
 export const task = {
   id: 'task',
-  label: 'Route Info: Task',
+  label: 'Route Info: Blank Template',
   needs: [],
-  hint: 'Fill in the tag name and the task description to see the card.',
+  hint: 'Fill in the tag name and the text to see the card.',
   initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), taskName: '', body: '', image: '' }),
   // A short description of a saved clue, for the /edit_clue list.
   describe: (d) => d.taskName?.trim() || (d.body.length > 40 ? `${d.body.slice(0, 40)}…` : d.body),
@@ -19,9 +19,9 @@ export const task = {
       inputs: [
         ['tagName', 'Tag name', 50, true, undefined, 'e.g. dopamine-land'],
         ['leg', 'Leg number (optional)', 3, false, undefined, 'e.g. 10', 'Only used to sort the /edit_clue list.'],
-        ['taskName', 'Task name (optional)', 50, false, undefined, 'e.g. Rehearse the piece', 'Only used to label and sort the /edit_clue list.'],
-        ['body', 'Task description', 2000, true, 'paragraph', 'Full task instructions...'],
-        ['image', 'Location image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'A picture of the location, shown under the task text. Leave blank for none.'],
+        ['taskName', 'Name (optional)', 50, false, undefined, 'e.g. Rehearse the piece', 'Only used to label and sort the /edit_clue list.'],
+        ['body', 'Text', 2000, true, 'paragraph', 'Full instructions, a task, or any other text...'],
+        ['image', 'Location image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'A picture of the location, shown under the text. Leave blank for none.'],
       ],
     },
   ],
