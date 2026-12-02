@@ -3,8 +3,7 @@ import { legStartValue, TEST_PREFIX, italic, card, gallery, text, cardOutput } f
 
 export const task = {
   id: 'task',
-  label: 'Route Info: Blank Template',
-  listLabel: 'Route Info: General',
+  label: 'Route Info: General',
   needs: [],
   hint: 'Fill in the tag name and the text to see the card.',
   initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), taskName: '', body: '', image: '' }),
