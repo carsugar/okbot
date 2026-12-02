@@ -95,8 +95,8 @@ export const travel = {
     return [
       { label: 'Details', done: Boolean(d.tagName) },
       ...(costs ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
-      // Extra content and the command prefix spill onto a pop-up of their own when the costs page is full.
-      ...(pages > (costs ? 2 : 1) ? [{ label: 'Extra content and command prefix', optional: true, done: Boolean(d.extra || d.cmdPrefix) }] : []),
+      // Extra content and the starting location spill onto a pop-up of their own when the costs page is full.
+      ...(pages > (costs ? 2 : 1) ? [{ label: 'Extra content and starting location', optional: true, done: Boolean(d.extra || d.fromPlace) }] : []),
     ];
   },
   // With a destination and ways to get there, the Travel tag needs each one's time and cost.
@@ -106,9 +106,9 @@ export const travel = {
       ? { page: 1, message: `press **Times and costs** and enter the time (and cost) for ${humanJoin(missing)}. The Travel tag and its commands need them.` }
       : null;
   },
-  initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), dest: '', extra: '', custom: '', customEmoji: '', cmdPrefix: '', transports: [] }),
+  initial: ({ tag, leg }) => ({ tagName: tag ?? '', leg: legStartValue(leg), dest: '', extra: '', custom: '', customEmoji: '', fromPlace: '', transports: [] }),
   // A short description of a saved clue, for the /edit_clue list.
-  describe: (d) => d.dest || d.tagName,
+  describe: (d) => (d.dest && d.fromPlace?.trim() ? `${d.fromPlace.trim()} → ${d.dest}` : d.dest || d.tagName),
   draftKey: (d) => (d.tagName ? `travel:${d.tagName}` : null),
   ready: (d) => Boolean(d.tagName),
   menus: () => [],
@@ -136,15 +136,16 @@ export const travel = {
       : []),
     { id: 'extra', title: 'Extra content', inputs: [
       ['extra', 'Extra content (optional)', 1000, false, 'paragraph', 'Additional travel information, warnings, etc...'],
-      ['cmdPrefix', 'Command prefix (optional)', 30, false, undefined, 'e.g. cdm-taxi-a', "Names the Travel tag and commands (!prefix-Travel). Blank uses the destination's initials."],
+      ['fromPlace', 'Starting location (optional)', 100, false, undefined, 'e.g. Dopamine Hotel', 'Makes the tags like dh-to-ig-travel, for two routes to one place.'],
     ] },
   ],
   outputs(d, origin) {
     const kind = d.type === 'touchdown' ? 'touchdown' : 'travel';
     const banner = gallery(bannerImage(origin));
     const transports = transportsOf(d);
-    // The commands start with the prefix typed, so two routes to one place can have different tags.
-    const inits = (d.cmdPrefix ?? '').trim().replace(/\s+/g, '-') || (d.dest ? getInitials(d.dest) : '');
+    // With a starting location the commands read DH-to-IG, so two routes to one place get different tags.
+    const from = (d.fromPlace ?? '').trim();
+    const inits = d.dest ? (from ? `${getInitials(from)}-to-${getInitials(d.dest)}` : getInitials(d.dest)) : '';
     const airport = d.airport ? `**${d.airport}**` : '';
     const routeParts = [banner, airport ? text(`*You have officially touched down at ${airport}!*`) : null, airport && d.airportImage ? gallery(d.airportImage) : null, d.extra ? text(`*${d.extra}*`) : null];
     if (d.dest) {

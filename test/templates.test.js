@@ -248,10 +248,14 @@ test('the touchdown tag is the destination city with spaces as hyphens, plus -To
   assert.equal(card.tag, 'New-Delhi-Touchdown');
 });
 
-test('travel command prefix replaces the destination initials in the tags', () => {
-  const out = run('travel', { tagName: 'a1', dest: 'Plaza Mayor', cmdPrefix: 'route two', transports: ['taxi', 'bus'], t_taxi: '10 minutes, $20', t_bus: '30 minutes, $2' });
+test('travel with a starting location names the tags FROM-to-DEST', () => {
+  const out = run('travel', { tagName: 'a1', dest: 'Ice Garden', fromPlace: 'Dopamine Hotel', transports: ['taxi', 'bus'], t_taxi: '10 minutes, $20', t_bus: '30 minutes, $2' });
   const all = JSON.stringify(out);
-  assert.match(all, /!route-two-Travel/);
-  assert.doesNotMatch(all, /!PM-/);
-  assert.ok(out.some((o) => o.tag?.endsWith('route-two-travel')));
+  assert.match(all, /!DH-to-IG-Travel/);
+  assert.ok(out.some((o) => o.tag?.endsWith('dh-to-ig-travel')));
+});
+
+test('travel is described as FROM → DEST in the edit list when it has a starting location', () => {
+  assert.equal(TEMPLATES.travel.describe({ tagName: 'a', dest: 'Ice Garden', fromPlace: 'Dopamine Hotel' }), 'Dopamine Hotel → Ice Garden');
+  assert.equal(TEMPLATES.travel.describe({ tagName: 'a', dest: 'Ice Garden' }), 'Ice Garden');
 });
