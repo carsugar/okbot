@@ -146,6 +146,7 @@ export const travel = {
     // With a starting location the commands read DH-to-IG, so two routes to one place get different tags.
     const from = (d.fromPlace ?? '').trim();
     const inits = d.dest ? (from ? `${getInitials(from)}-to-${getInitials(d.dest)}` : getInitials(d.dest)) : '';
+    const entries = d.dest ? entriesOf(d) : [];
     const airport = d.airport ? `**${d.airport}**` : '';
     const routeParts = [banner, airport ? text(`*You have officially touched down at ${airport}!*`) : null, airport && d.airportImage ? gallery(d.airportImage) : null, d.extra ? text(`*${d.extra}*`) : null];
     if (d.dest) {
@@ -153,7 +154,9 @@ export const travel = {
         text(`*${transports.length ? `Make your way by ${humanJoin(transports)} to **${d.dest}** to receive your next clue.` : `Make your way to **${d.dest}** to receive your next clue.`}*`),
         text(
           `*${
-            transports.length
+            entries.length === 1
+              ? `If you would like to ${travelVerb(entries[0].option)}, use the command \`!${inits}-${travelCmdSuffix(entries[0].option)}\`.\nIf you would like to pause, use the command \`!Pause\`.`
+              : transports.length
               ? `For more information on how to reach this destination, use the command \`!${inits}-Travel\`.\nIf you would like to pause, use the command \`!Pause\`.`
               : `Once you arrive, use the command \`!${inits}-Arrived\`.`
           }*`,
@@ -171,8 +174,7 @@ export const travel = {
       }),
     ];
 
-    const entries = d.dest ? entriesOf(d) : [];
-    if (entries.length) {
+    if (entries.length > 1) {
       outputs.push(
         cardOutput({
           key: `${kind}:${d.tagName}:info`,
