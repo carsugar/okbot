@@ -14,7 +14,7 @@ test('create_clue offers every template as a choice and only needs the type', ()
   assert.deepEqual(TEMPLATE_CHOICES.map((c) => c.value), Object.keys(TEMPLATES));
   const type = CREATE_CLUE_COMMAND.options.find((o) => o.name === 'type');
   assert.equal(type.required, true);
-  assert.equal(type.choices.length, 7);
+  assert.equal(type.choices.length, 8);
   assert.deepEqual(CREATE_CLUE_COMMAND.options.map((o) => o.name), ['type']);
 });
 
@@ -23,6 +23,14 @@ test('task makes one card tag from the tag name and description', () => {
   assert.equal(o.tag, 'leg-3-task');
   assert.equal(images(o)[0], `${ORIGIN}/img/route-info.webp?v=2`);
   assert.match(cardText(o), /Find the statue\./);
+});
+
+test('speed bump is a general card with the speed bump banner and its own color', () => {
+  const [o] = run('speedbump', { tagName: 'leg-3-speedbump', body: 'Fold 20 shirts.' });
+  assert.equal(o.tag, 'leg-3-speedbump');
+  assert.equal(images(o)[0], `${ORIGIN}/img/speed-bump.webp?v=2`);
+  assert.equal(o.embed.component.accent_color, 0xf0ae10);
+  assert.match(cardText(o), /Fold 20 shirts\./);
 });
 
 test('pit stop title spells out the leg as an ordinal and names the season', () => {

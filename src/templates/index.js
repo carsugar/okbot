@@ -5,6 +5,7 @@ import { roadblock } from './roadblock.js';
 import { detour } from './detour.js';
 import { detourPart } from './detourPart.js';
 import { pitstop } from './pitstop.js';
+import { speedBump } from './speedBump.js';
 
-export const TEMPLATES = Object.fromEntries([legStart, task, travel, roadblock, detour, detourPart, pitstop].map((t) => [t.id, t]));
+export const TEMPLATES = Object.fromEntries([legStart, task, travel, roadblock, detour, detourPart, pitstop, speedBump].map((t) => [t.id, t]));
 export const TEMPLATE_CHOICES = Object.values(TEMPLATES).map((t) => ({ name: t.label, value: t.id }));
