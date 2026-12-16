@@ -88,7 +88,8 @@ function splitIntoQuartiles(min, max) {
   ];
 }
 
-export function buildIndividualCommand(option, duration, cost, inits) {
+// The arrival command is the same for every route to a place, so it can use different initials from the trigger.
+export function buildIndividualCommand(option, duration, cost, inits, arrivedInits = inits) {
   const cmdSuffix = travelCmdSuffix(option);
   const trigger = `!${inits}-${cmdSuffix}`;
   const costVal = parseFloat(cost.replace(/[^0-9.]/g, "") || "0");
@@ -100,7 +101,7 @@ export function buildIndividualCommand(option, duration, cost, inits) {
     const past =
       TRAVEL_FREE_VERBS[option.toLowerCase()] ||
       `traveled by ${option.toLowerCase()} for`;
-    const body = `You have ${past} **${fixed} ${unit}**, and spent $0. Please use the command \`!${inits}-Arrived\`.`;
+    const body = `You have ${past} **${fixed} ${unit}**, and spent $0. Please use the command \`!${arrivedInits}-Arrived\`.`;
     return [
       `Carlbot tag — \`${trigger}\``,
       `${CARLBOT_MENTION} tag + ${trigger.replace("!", "").toLowerCase()} ${body}`,
@@ -127,7 +128,7 @@ export function buildIndividualCommand(option, duration, cost, inits) {
     `{choose: [range] | [range1] | [range2] | [range3]} ` +
     `{weightedchoose: 45% | 30% | 15% | 10%} ` +
     `*You have ${mimuVerb} **[choice]** ${unit} to reach your destination. ` +
-    `You may now use the command \`!${inits}-Arrived\`. ` +
+    `You may now use the command \`!${arrivedInits}-Arrived\`. ` +
     `You have spent **$${costNum}** {server_currency}.* ` +
     `{modifybal: -${costNum}}`;
   return [

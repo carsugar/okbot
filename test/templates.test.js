@@ -269,6 +269,12 @@ test('with a single way to get there the route card names its command instead of
   assert.doesNotMatch(t, /-Travel/);
 });
 
+test('the arrived command is the same whichever starting location the route has', () => {
+  const out = run('travel', { tagName: 'a1', dest: 'Ice Garden', fromPlace: 'Dopamine Hotel', transports: ['taxi'], t_taxi: '10 minutes, $20' });
+  assert.ok(out.some((o) => o.text?.includes('`!IG-Arrived`')));
+  assert.equal(out.some((o) => /DH-to-IG-Arrived/.test(o.text ?? '')), false);
+});
+
 test('travel with a starting location names the tags FROM-to-DEST', () => {
   const out = run('travel', { tagName: 'a1', dest: 'Ice Garden', fromPlace: 'Dopamine Hotel', transports: ['taxi', 'bus'], t_taxi: '10 minutes, $20', t_bus: '30 minutes, $2' });
   const all = JSON.stringify(out);

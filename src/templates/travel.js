@@ -146,6 +146,8 @@ export const travel = {
     // With a starting location the commands read DH-to-IG, so two routes to one place get different tags.
     const from = (d.fromPlace ?? '').trim();
     const inits = d.dest ? (from ? `${getInitials(from)}-to-${getInitials(d.dest)}` : getInitials(d.dest)) : '';
+    // Arriving is the same whichever route was taken, so its command never has the starting place in it.
+    const arrived = d.dest ? getInitials(d.dest) : '';
     const entries = d.dest ? entriesOf(d) : [];
     const airport = d.airport ? `**${d.airport}**` : '';
     const routeParts = [banner, airport ? text(`*You have officially touched down at ${airport}!*`) : null, airport && d.airportImage ? gallery(d.airportImage) : null, d.extra ? text(`*${d.extra}*`) : null];
@@ -158,7 +160,7 @@ export const travel = {
               ? `If you would like to ${travelVerb(entries[0].option)}, use the command \`!${inits}-${travelCmdSuffix(entries[0].option)}\`.\nIf you would like to pause, use the command \`!Pause\`.`
               : transports.length
               ? `For more information on how to reach this destination, use the command \`!${inits}-Travel\`.\nIf you would like to pause, use the command \`!Pause\`.`
-              : `Once you arrive, use the command \`!${inits}-Arrived\`.`
+              : `Once you arrive, use the command \`!${arrived}-Arrived\`.`
           }*`,
         ),
       );
@@ -196,7 +198,7 @@ export const travel = {
       );
     }
     for (const { option, duration, cost } of entries) {
-      const [label, command] = buildIndividualCommand(option, duration, cost, inits);
+      const [label, command] = buildIndividualCommand(option, duration, cost, inits, arrived);
       outputs.push(extraOutput({ label, text: command }));
     }
     return outputs;
