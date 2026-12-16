@@ -172,7 +172,7 @@ export const travel = {
     ];
 
     const entries = d.dest ? entriesOf(d) : [];
-    if (entries.length > 1) {
+    if (entries.length) {
       outputs.push(
         cardOutput({
           key: `${kind}:${d.tagName}:info`,

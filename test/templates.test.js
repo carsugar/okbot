@@ -102,9 +102,9 @@ test('travel with two transports makes the route card, a travel card and a comma
   assert.match(out[2].text, /!CDM-Taxi/);
 });
 
-test('travel with one transport skips the travel card and only gives its command', () => {
+test('travel with one transport makes the route card, a travel card and its command', () => {
   const out = run('travel', { ...travelDraft, transports: ['taxi'] });
-  assert.deepEqual(out.map((o) => o.kind), ['card', 'extra']);
+  assert.deepEqual(out.map((o) => o.kind), ['card', 'card', 'extra']);
 });
 
 test('travel without transports says to use the arrived command', () => {
@@ -259,6 +259,11 @@ test('the touchdown tag is the destination city with spaces as hyphens, plus -To
   const d = { leg: '5', depCity: 'A, X', destCity: 'New Delhi, India', site: 'Humayuns Kabir Van', airport: 'DEL', flightTime: '2 hours', transports: ['taxi'], t_taxi: '10 min, $5' };
   const card = run('legstart', d, { leg: 5 }).find((o) => o.key?.startsWith('touchdown:'));
   assert.equal(card.tag, 'New-Delhi-Touchdown');
+});
+
+test('travel with a single way to get there still makes the Travel tag', () => {
+  const out = run('travel', { tagName: 'cdm', dest: 'Cajón del Maipo', transports: ['walking'], t_walking: '2 hours' }, { tag: 'cdm' });
+  assert.ok(out.some((o) => o.label === 'Travel tag' && o.tag.endsWith('cdm-travel')));
 });
 
 test('travel with a starting location names the tags FROM-to-DEST', () => {
