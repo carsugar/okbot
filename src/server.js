@@ -4,7 +4,7 @@ import { sampleRouteInfoEmbed, embedPageHtml } from './routeEmbedPage.js';
 import { handleCreateClueCommand, handleEditClueCommand, handleClueAutocomplete } from './clueCommands.js';
 import { handleEditorComponent, handleEditorModal } from './editor.js';
 import { routeStore } from './routeStore.js';
-import { legStartEmbed, bannerImage } from './legStartCard.js';
+import { legStartEmbed, bannerImage, routeInfoBanner } from './legStartCard.js';
 import { InteractionType, InteractionResponseType } from 'discord-interactions';
 import { JsonResponse, verifyDiscordRequest } from './utils.js';
 import { handleCommand, handleComponent, handleModalSubmit } from './tagTemplates.js';
