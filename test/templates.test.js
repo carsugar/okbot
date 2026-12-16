@@ -42,6 +42,10 @@ test('pit stop title spells out the leg as an ordinal and names the season', () 
   assert.deepEqual(images(run('pitstop', { location: 'Plaza', season: '4' }, { leg: 1 })[0]), [`${ORIGIN}/img/pit-stop.webp?v=2`]);
 });
 
+test('pit stop uses a typed tag name instead of the standard one', () => {
+  assert.equal(run('pitstop', { location: 'Plaza', season: '4', tagName: 'finish line' }, { leg: 2 })[0].tag, 'finish-line');
+});
+
 test('roadblock makes an arrival card and a clue card with the banner and title', () => {
   const [arrival, clue] = run('roadblock', { title: 'Who wants to climb', location: 'Cajón Del Maipo', clue: 'Climb the wall.', image: 'https://x.dev/c.png' });
   assert.equal(arrival.kind, 'card');

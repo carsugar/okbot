@@ -7,7 +7,7 @@ export const pitstop = {
   label: 'Pit Stop',
   needs: [],
   hint: 'Fill in the location and season to see the card.',
-  initial: ({ leg }) => ({ leg: legStartValue(leg), location: '', image: '', season: '4' }),
+  initial: ({ leg }) => ({ leg: legStartValue(leg), location: '', image: '', season: '4', tagName: '' }),
   // A short description of a saved clue, for the /edit_clue list.
   describe: (d) => d.location,
   draftKey: (d) => (hasLeg(d) ? `pitstop:l${d.leg}` : null),
@@ -22,6 +22,7 @@ export const pitstop = {
         ['location', 'Location name', 100, true, undefined, 'e.g. Embalse Yeso'],
         ['image', 'Location image URL (optional)', 500, false, undefined, 'https://www.imageURL.com'],
         ['season', 'Season number', 10, true, undefined, 'e.g. 4'],
+        ['tagName', 'Tag name (optional)', 50, false, undefined, 'e.g. finish-line', 'Leave blank for the standard pitstop-l# tag.'],
       ],
     },
   ],
@@ -30,7 +31,7 @@ export const pitstop = {
     return [
       cardOutput({
         key: `pitstop:l${d.leg}`,
-        tag: `${TEST_PREFIX}pitstop-l${d.leg}`,
+        tag: `${TEST_PREFIX}${d.tagName?.trim() || `pitstop-l${d.leg}`}`,
         label: 'Pit Stop tag',
         embed: card([
           text(`# YOU ARE DONE WITH THE ${ordinal} LEG OF THE AMAZING JRACE: SEASON ${d.season}!`),
