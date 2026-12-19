@@ -1,0 +1,113 @@
+// Reads the "Leg Results/Times" tab into one clock per team. Pure: takes the tab as rows of cells.
+//
+// Every leg is a block: a "Leg N - Place" title in column C, a row of stretch names, a row of command
+// names, then one row per team. Adding a team's cells left to right gives its time on the leg's
+// clock, and the total matches the FINAL TIME column. The columns differ from leg to leg, so
+// they are read from the header rows instead of being fixed.
+
+const TIME = /^-?\d+:\d{2}:\d{2}$/;
+
+export function toSeconds(text) {
+  const t = String(text ?? '').trim();
+  if (!TIME.test(t)) return null;
+  const [h, m, s] = t.replace('-', '').split(':').map(Number);
+  return (t.startsWith('-') ? -1 : 1) * (h * 3600 + m * 60 + s);
+}
+
+export function fmt(secs) {
+  const s = Math.round(Math.abs(secs));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${secs < 0 ? '-' : ''}${Math.floor(s / 3600)}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
+// What a column holds, from its command-row header. Anything else is the gap between two commands.
+const COLUMN_TYPES = [
+  ['penalty', /^penalt/i],
+  ['pause', /^pause/i],
+  ['travel', /^(travel|flight) duration/i],
+  ['total', /^total/i],
+  ['delay', /bottom \d+ team/i],
+];
+const typeOf = (header) => COLUMN_TYPES.find(([, re]) => re.test(header))?.[0] ?? 'gap';
+
+const KINDS = [
+  ['routeinfo', /^route info/i],
+  ['detour', /^detour/i],
+  ['roadblock', /^roadblock/i],
+];
+const kindOf = (label) => KINDS.find(([, re]) => re.test(label))?.[0] ?? 'travel';
+
+// The columns of one leg, grouped into the stretches named in the label row.
+function layoutOf(cell, labelRow, cmdRow, finalCol) {
+  // A "Total" column is a subtotal of the columns before it (the time to reach the airport), which
+  // the final time leaves out. Counting starts after the last one.
+  // A leg that opens with a bare command (like Leg-2) starts its clock there: the wait before the first
+  // arrival is left out of the final time too.
+  let first = typeOf(cell(cmdRow, 2)) === 'gap' ? 3 : 2;
+  for (let c = 2; c < finalCol; c++) if (typeOf(cell(cmdRow, c)) === 'total') first = c + 1;
+  const labelAt = (c) => {
+    while (c > 0 && !cell(labelRow, c)) c--;
+    return cell(labelRow, c);
+  };
+  const stretches = [];
+  for (let c = first; c < finalCol; c++) {
+    if (!stretches.length || cell(labelRow, c)) stretches.push({ label: labelAt(c), kind: kindOf(labelAt(c)), cols: [] });
+    stretches.at(-1).cols.push({ c, type: typeOf(cell(cmdRow, c)) });
+  }
+  return stretches;
+}
+
+function teamOf(cell, r, layout, finalCol) {
+  let clock = 0;
+  const segments = layout.map(({ label, kind, cols }) => {
+    const seg = { label, kind, start: clock, penalty: 0, delay: 0 };
+    let arrive = null;
+    for (const { c, type } of cols) {
+      const v = toSeconds(cell(r, c)) ?? 0;
+      clock += v;
+      if (type === 'penalty') seg.penalty += v;
+      else if (type === 'delay') seg.delay += v;
+      else if (type === 'travel') arrive = clock;
+      // Pauses only cancel the time a team was away from the race; they change the clock and nothing else.
+    }
+    seg.end = clock;
+    seg.arrive = arrive ?? seg.start;
+    seg.duration = seg.end - seg.start;
+    return seg;
+  });
+  const final = toSeconds(cell(r, finalCol));
+  return {
+    name: cell(r, 1),
+    segments,
+    sum: clock,
+    final,
+    delay: segments.reduce((n, s) => n + s.delay, 0),
+    // The time adds up to the sheet's own total.
+    ok: final !== null && Math.abs(final - clock) <= 1,
+    // Not finished until the last stretch has time in it.
+    finished: final !== null && (segments.at(-1)?.duration ?? 0) > 0,
+  };
+}
+
+export function parseLegs(grid) {
+  const cell = (r, c) => String(grid[r]?.[c] ?? '').trim();
+  const isTitle = (r) => /^Leg \d+/i.test(cell(r, 2));
+  const legs = [];
+  for (let r0 = 0; r0 < grid.length; r0++) {
+    if (!isTitle(r0)) continue;
+    let labelRow = r0 + 1;
+    while (labelRow < r0 + 8 && cell(labelRow, 1) !== 'Team') labelRow++;
+    if (cell(labelRow, 1) !== 'Team') continue;
+    const cmdRow = labelRow + 1;
+    const width = Math.max(grid[labelRow]?.length ?? 0, grid[cmdRow]?.length ?? 0);
+    let finalCol = -1;
+    for (let c = 2; c < width; c++) if (/final/i.test(cell(labelRow, c))) finalCol = c;
+    if (finalCol < 0) continue;
+    const layout = layoutOf(cell, labelRow, cmdRow, finalCol);
+    const teams = [];
+    for (let r = cmdRow + 1; r < grid.length && cell(r, 1) && !isTitle(r); r++) teams.push(teamOf(cell, r, layout, finalCol));
+    const [, number, place] = /^Leg (\d+)\s*-?\s*(.*)$/i.exec(cell(r0, 2));
+    legs.push({ number: Number(number), place, teams });
+  }
+  return legs;
+}
