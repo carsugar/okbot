@@ -92,13 +92,15 @@ export function moments(leg) {
       if (from - to >= BIG_MOVE) out.push({ at: st.label, text: `${t.name} climbed from ${ordinal(from)} to ${ordinal(to)} at ${st.label}.` });
       if (to - from >= BIG_MOVE) out.push({ at: st.label, text: `${t.name} dropped from ${ordinal(from)} to ${ordinal(to)} at ${st.label}.` });
     }
+    // Most teams take a similar penalty at a Roadblock, so only an outlier is a story.
+    const typical = [...st.order].map((e) => e.penalty).sort((a, b) => a - b)[Math.floor(st.order.length / 2)];
     for (const e of st.order) {
       const pen = e.penalty;
       if (pen < MIN_PENALTY) continue;
       const without = rankIn(st.before, e.name);
       const withIt = rankIn(st.order, e.name);
       const cost = withIt - without;
-      if (cost > 0 || pen >= BIG_PENALTY) out.push({ at: st.label, text: `${e.name} took a ${fmt(pen)} penalty at ${st.label}${cost > 0 ? `, which cost them ${cost === 1 ? 'a place' : `${cost} places`} (${ordinal(without)} to ${ordinal(withIt)})` : ''}.` });
+      if (cost > 0 || (pen >= BIG_PENALTY && pen >= typical * 2)) out.push({ at: st.label, text: `${e.name} took a ${fmt(pen)} penalty at ${st.label}${cost > 0 ? `, which cost them ${cost === 1 ? 'a place' : `${cost} places`} (${ordinal(without)} to ${ordinal(withIt)})` : ''}.` });
     }
   }
 

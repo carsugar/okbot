@@ -9,6 +9,7 @@ const grid = (name) => JSON.parse(readFileSync(new URL(`./fixtures/recap/${name}
 const [s3] = parseLegs(grid('s3-leg1'));
 const [s4] = parseLegs(grid('s4-leg1'));
 const [s3b] = parseLegs(grid('s3-leg2'));
+const [s3c] = parseLegs(grid('s3-leg6'));
 
 test('durations are read to seconds, with negatives for pauses', () => {
   assert.equal(toSeconds('1:02:03'), 3723);
@@ -19,12 +20,24 @@ test('durations are read to seconds, with negatives for pauses', () => {
 });
 
 test('every finished team adds up to the final time the sheet shows, in both seasons', () => {
-  for (const leg of [s3, s3b, s4]) for (const t of leg.teams.filter((t) => t.finished)) assert.ok(t.ok, `${t.name}: ${fmt(t.sum)} vs ${t.final && fmt(t.final)}`);
+  for (const leg of [s3, s3b, s3c, s4]) for (const t of leg.teams.filter((t) => t.finished)) assert.ok(t.ok, `${t.name}: ${fmt(t.sum)} vs ${t.final && fmt(t.final)}`);
 });
 
 test('a leg that starts with a bare command starts its clock there, and a different layout still adds up', () => {
   assert.deepEqual(s3b.teams.map((t) => fmt(t.sum)), ['5:36:34', '7:45:12']);
   assert.deepEqual(checkpoints(s3b).map((c) => c.label), ['Detour: Savor', 'Route Info: Golf Club', 'Roadblock: Fact Checking']);
+});
+
+test('a mega-leg adds up: running subtotals are not added and a placements table beside it is ignored', () => {
+  assert.equal(s3c.teams.length, 8);
+  assert.deepEqual(finishers(s3c).map((t) => t.name), ['Eigenteam', 'Mommas Boy', 'Champagne Besties', 'Granny Gizpole', 'Airhead Clan', "Durin's Folk", 'Gaylord Grenedeers', 'West Coast Best Coast']);
+  assert.equal(fmt(finishers(s3c)[0].sum), '11:04:29');
+});
+
+test('a penalty every team takes is not a moment, but one that cost a place is', () => {
+  const lines = moments(s3c).map((m) => m.text);
+  assert.equal(lines.some((l) => /Wheel of Fortune\)\.$/.test(l) && /penalty/.test(l)), false);
+  assert.ok(lines.includes('Airhead Clan took a 0:42:00 penalty at the Roadblock (Wheel of Fortune), which cost them 2 places (2nd to 4th).'));
 });
 
 test('the time to the airport is left out and the Bottom 6 delay counts', () => {
