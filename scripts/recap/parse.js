@@ -27,6 +27,7 @@ const COLUMN_TYPES = [
   ['travel', /^(travel|flight) duration/i],
   ['total', /^(total|time to)/i],
   ['delay', /bottom \d+ team/i],
+  ['decision', /^decision/i],
 ];
 const typeOf = (header) => COLUMN_TYPES.find(([, re]) => re.test(header))?.[0] ?? 'gap';
 
@@ -77,6 +78,7 @@ function teamOf(cell, r, layout, finalCol) {
       if (type === 'penalty') seg.penalty += v;
       else if (type === 'delay') seg.delay += v;
       else if (type === 'travel') arrive = clock;
+      else if (type === 'decision' && cell(r, c)) seg.decision = cell(r, c);
       // Pauses only cancel the time a team was away from the race; they change the clock and nothing else.
     }
     seg.end = clock;

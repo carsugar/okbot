@@ -40,6 +40,11 @@ test('a penalty every team takes is not a moment, but one that cost a place is',
   assert.ok(lines.includes('Airhead Clan took a 0:42:00 penalty at the Roadblock (Wheel of Fortune), which cost them 2 places (2nd to 4th).'));
 });
 
+test('the recap says who used a U-Turn on whom, and not the teams that chose not to', () => {
+  const lines = moments(s3c).map((m) => m.text).filter((l) => /U-Turned/.test(l));
+  assert.deepEqual(lines, ['Eigenteam U-Turned Airhead Clan.', "Champagne Besties U-Turned WCBC & Durin.", "Durin's Folk U-Turned Granny Gizpole."]);
+});
+
 test('the time to the airport is left out and the Bottom 6 delay counts', () => {
   const byName = Object.fromEntries(s3.teams.map((t) => [t.name, t]));
   assert.equal(byName['Eigenteam'].sum, toSeconds('10:29:33'));

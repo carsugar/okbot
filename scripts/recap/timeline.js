@@ -104,6 +104,11 @@ export function moments(leg) {
     }
   }
 
+  // Who used a U-Turn on whom. The sheet says "No U-Turn" for a team that did not.
+  for (const t of done) {
+    for (const s of t.segments) if (s.decision && !/^no\b/i.test(s.decision)) out.push({ at: 'U-Turn', text: `${t.name} U-Turned ${s.decision}.` });
+  }
+
   const gap = (a, b) => b.sum - a.sum;
   out.push({ at: 'Finish', text: `${done[0].name} won the leg in ${fmt(done[0].sum)}, ${fmt(gap(done[0], done[1]))} ahead of ${done[1].name}.` });
   const close = done.slice(1).map((t, i) => ({ a: done[i], b: t })).filter(({ a, b }) => gap(a, b) <= 120 && a !== done[0]).sort((p, q) => gap(p.a, p.b) - gap(q.a, q.b))[0];
