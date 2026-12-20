@@ -12,13 +12,18 @@ export const legField = ['leg', 'Leg number', 3, true, undefined, 'e.g. 10'];
 export const legStartValue = (leg) => (leg === undefined ? '' : String(leg));
 // Body text is italic. Each line on its own, since italics do not carry across line breaks.
 // Bullets, numbered lines and quotes keep their marker outside the italics so Discord still
-// shows them as a list or quote. Discord already leaves a gap after one, so a blank line right
-// after it is dropped, and blank lines between two bullets or two numbers keep the list tight.
+// shows them as a list or quote. Blank lines between two bullets or two numbers are dropped so
+// the list stays tight, and a run of blank lines is cut to one.
 const BLOCK = /^(?:[-*•]\s+|\d+[.)]\s+|>\s?)/;
+const LIST = /^(?:[-*•]|\d+[.)])\s+/;
 export const italic = (body) => {
   const lines = body.split('\n').map((line) => line.trim());
   return lines
-    .filter((line, i) => line || !BLOCK.test(lines[i - 1] ?? ''))
+    .filter((line, i) => {
+      if (line) return true;
+      if (!lines[i - 1]) return false;
+      return !(LIST.test(lines[i - 1]) && LIST.test(lines.slice(i).find(Boolean) ?? ''));
+    })
     .map((line) => {
       if (!line) return line;
       const marker = line.match(BLOCK)?.[0];
