@@ -3,7 +3,7 @@ import { hasLeg, legField, legStartValue, TEST_PREFIX, italic, card, gallery, te
 
 // The usual rules for the racers. Staff can replace it for a leg with special instructions.
 const rulesText = (d) =>
-  `Only the racer who intends to complete this roadblock may use the command \`!RB-L${d.leg}\`. The other racer may not use the command, participate in the challenge, or help their partner in any capacity. Breaking these rules will result in severe penalties.\nRemember the limit for the number of roadblocks each partner can do!`;
+  `Only the racer who intends to complete this roadblock may use the command \`!RB-L${d.leg}\`. The other racer may not use the command, participate in the challenge, or help their partner in any capacity. Breaking these rules will result in severe penalties.\n\nRemember the limit for the number of roadblocks each partner can do!`;
 
 export const roadblock = {
   id: 'roadblock',
