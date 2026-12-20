@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TEMPLATES, TEMPLATE_CHOICES } from '../src/templates/index.js';
-import { outputBlock } from '../src/templates/common.js';
+import { outputBlock, italic } from '../src/templates/common.js';
 import { embedBytes, MAX_EMBED_BYTES } from '../src/routeEmbedPage.js';
 import { CREATE_CLUE_COMMAND, EDIT_CLUE_COMMAND } from '../src/commands.js';
 
@@ -66,6 +66,10 @@ test('roadblock arrival instructions can be replaced for a leg', () => {
   const [arrival] = run('roadblock', { title: 'T', location: 'Cajón Del Maipo', clue: 'c', rules: 'Bring a helmet.' });
   assert.match(cardText(arrival), /\*Bring a helmet\.\*/);
   assert.doesNotMatch(cardText(arrival), /severe penalties/);
+});
+
+test('italic keeps bullets as a tight list', () => {
+  assert.equal(italic('Penalties:\n- One\n\n- Two\n\nOther'), '*Penalties:*\n- *One*\n- *Two*\n\n*Other*');
 });
 
 test('detour makes an arrival card, one card per side, and a plain switch tag', () => {
