@@ -62,6 +62,12 @@ test('roadblock makes an arrival card and a clue card with the banner and title'
   assert.match(cardText(clue), /^# WHO WANTS TO CLIMB\n\*Climb the wall\.\*$/);
 });
 
+test('roadblock arrival instructions can be replaced for a leg', () => {
+  const [arrival] = run('roadblock', { title: 'T', location: 'Cajón Del Maipo', clue: 'c', rules: 'Bring a helmet.' });
+  assert.match(cardText(arrival), /\*Bring a helmet\.\*/);
+  assert.doesNotMatch(cardText(arrival), /severe penalties/);
+});
+
 test('detour makes an arrival card, one card per side, and a plain switch tag', () => {
   const out = run('detour', { tagName: 'cdm-detour', location: 'Cajón Del Maipo', name1: 'Rock', time1: '10 minutes', loc1: 'The Cliff', img1: '', desc1: "where they'll climb it.", name2: 'River', time2: '15 minutes', loc2: 'The Bank', img2: 'https://x.dev/bank.png', desc2: "where they'll raft it.", switchTime: '10 minutes' });
   assert.deepEqual(out.map((o) => o.kind), ['card', 'card', 'card', 'tag']);
