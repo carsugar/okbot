@@ -11,17 +11,20 @@ export const hasLeg = (d) => /^\d+$/.test(d.leg ?? '');
 export const legField = ['leg', 'Leg number', 3, true, undefined, 'e.g. 10'];
 export const legStartValue = (leg) => (leg === undefined ? '' : String(leg));
 // Body text is italic. Each line on its own, since italics do not carry across line breaks.
-// A bullet keeps its dash outside the italics so it still shows as a bullet, and blank lines
-// between bullets are dropped so the list stays tight.
-const BULLET = /^[-*•]\s+/;
+// Bullets, numbered lines and quotes keep their marker outside the italics so Discord still
+// shows them as a list or quote. Discord already leaves a gap after one, so a blank line right
+// after it is dropped, and blank lines between two bullets or two numbers keep the list tight.
+const BLOCK = /^(?:[-*•]\s+|\d+[.)]\s+|>\s?)/;
 export const italic = (body) => {
   const lines = body.split('\n').map((line) => line.trim());
   return lines
-    .filter((line, i) => line || !(BULLET.test(lines[i - 1] ?? '') && BULLET.test(lines[i + 1] ?? '')))
+    .filter((line, i) => line || !BLOCK.test(lines[i - 1] ?? ''))
     .map((line) => {
       if (!line) return line;
-      const bullet = line.match(BULLET);
-      return bullet ? `- *${line.slice(bullet[0].length)}*` : `*${line}*`;
+      const marker = line.match(BLOCK)?.[0];
+      if (!marker) return `*${line}*`;
+      const rest = line.slice(marker.length);
+      return `${/^[-*•]/.test(marker) ? '- ' : marker.startsWith('>') ? '> ' : marker}${rest ? `*${rest}*` : ''}`;
     })
     .join('\n');
 };

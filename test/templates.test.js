@@ -69,7 +69,8 @@ test('roadblock arrival instructions can be replaced for a leg', () => {
 });
 
 test('italic keeps bullets as a tight list', () => {
-  assert.equal(italic('Penalties:\n- One\n\n- Two\n\nOther'), '*Penalties:*\n- *One*\n- *Two*\n\n*Other*');
+  assert.equal(italic('Penalties:\n- One\n\n- Two\n\nOther'), '*Penalties:*\n- *One*\n- *Two*\n*Other*');
+  assert.equal(italic('Collect:\n> Oxygen, Axes\n\nUse it\n\n1. A\n2. B\n\nEnd'), '*Collect:*\n> *Oxygen, Axes*\n*Use it*\n\n1. *A*\n2. *B*\n*End*');
 });
 
 test('detour makes an arrival card, one card per side, and a plain switch tag', () => {
