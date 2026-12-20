@@ -33,6 +33,14 @@ test('speed bump is a general card with the speed bump banner and its own color'
   assert.match(cardText(o), /Fold 20 shirts\./);
 });
 
+test('face off is a general card with the face off banner and its own color', () => {
+  const [o] = run('faceoff', { tagName: 'leg-4-faceoff', body: 'Race to the line.' });
+  assert.equal(o.tag, 'leg-4-faceoff');
+  assert.equal(images(o)[0], `${ORIGIN}/img/face-off.webp?v=2`);
+  assert.equal(o.embed.component.accent_color, 0xdb5500);
+  assert.match(cardText(o), /Race to the line\./);
+});
+
 test('pit stop title spells out the leg as an ordinal and names the season', () => {
   const [o] = run('pitstop', { location: 'Plaza Mayor', season: '4', image: 'https://x.dev/p.png' }, { leg: 12 });
   assert.match(cardText(o), /TWELFTH LEG OF THE AMAZING JRACE: SEASON 4!/);
