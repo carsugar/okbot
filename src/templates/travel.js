@@ -95,8 +95,8 @@ export const travel = {
     return [
       { label: 'Details', done: Boolean(d.tagName) },
       ...(costs ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
-      // Extra content and the leg number spill onto a pop-up of their own when the costs page is full.
-      ...(pages > (costs ? 2 : 1) ? [{ label: 'Extra content and leg number', optional: true, done: Boolean(d.extra || d.fromPlace || d.leg) }] : []),
+      // Extra content, the image and the leg number spill onto a pop-up of their own when the costs page is full.
+      ...(pages > (costs ? 2 : 1) ? [{ label: 'Extra content, image and leg number', optional: true, done: Boolean(d.extra || d.image || d.fromPlace || d.leg) }] : []),
     ];
   },
   // With a destination and ways to get there, the Travel tag needs each one's time and cost.
@@ -136,6 +136,7 @@ export const travel = {
       : []),
     { id: 'extra', title: 'Extra content', inputs: [
       ['extra', 'Extra content (optional)', 1000, false, 'paragraph', 'Additional travel information, warnings, etc...'],
+      ['image', 'Image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'A picture shown under the text. Leave blank for none.'],
       ['leg', 'Leg number (optional)', 3, false, undefined, 'e.g. 10', 'Only used to sort the /edit_clue list.'],
     ] },
   ],
@@ -151,9 +152,11 @@ export const travel = {
     const entries = d.dest ? entriesOf(d) : [];
     const airport = d.airport ? `**${d.airport}**` : '';
     const routeParts = [banner, airport ? text(`*You have officially touched down at ${airport}!*`) : null, airport && d.airportImage ? gallery(d.airportImage) : null, d.extra ? text(`*${d.extra}*`) : null];
+    if (d.image && !d.dest) routeParts.push(gallery(d.image));
     if (d.dest) {
       routeParts.push(
         text(`*${transports.length ? `Make your way by ${humanJoin(transports)} to **${d.dest}** to receive your next clue.` : `Make your way to **${d.dest}** to receive your next clue.`}*`),
+        d.image ? gallery(d.image) : null,
         text(
           `*${
             entries.length === 1

@@ -126,6 +126,17 @@ test('travel with one transport skips the travel card and only gives its command
   assert.deepEqual(out.map((o) => o.kind), ['card', 'extra']);
 });
 
+test('travel shows its optional image under the make-your-way text, before the commands', () => {
+  const [o] = run('travel', { ...travelDraft, transports: ['taxi'], image: 'https://x.dev/dest.png' });
+  const parts = o.embed.component.components;
+  const at = parts.findIndex((c) => c.type === 12 && c.items[0].media.url === 'https://x.dev/dest.png');
+  assert.ok(at > 0);
+  const around = (step) => { let i = at + step; while (parts[i].type !== 10) i += step; return parts[i].content; };
+  assert.match(around(-1), /Make your way/);
+  assert.match(around(1), /use the command/);
+  assert.deepEqual(images(run('travel', { ...travelDraft, transports: ['taxi'] })[0]).length, 1);
+});
+
 test('travel without transports says to use the arrived command', () => {
   const [o] = run('travel', { tagName: 'x', dest: 'Dopamine Land', transports: [] });
   assert.match(cardText(o), /Make your way to \*\*Dopamine Land\*\* to receive/);
