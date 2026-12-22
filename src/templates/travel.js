@@ -85,15 +85,15 @@ export const travel = {
   id: 'travel',
   label: 'Route Info: Travel',
   needs: [],
-  // The ways to get there are tick boxes on the first pop-up, after tag name and destination.
-  modalChoice: { key: 'transports', label: 'Ways to get there', options: TRANSPORTS, at: 2 },
+  // The ways to get there are tick boxes on the first pop-up, after tag name, starting location and destination.
+  modalChoice: { key: 'transports', label: 'Ways to get there', options: TRANSPORTS, at: 3 },
   hint: 'Fill in the tag name to see the card.',
   extraPageLabel: 'Times and costs',
   steps: (d) => [
     { label: 'Details', done: Boolean(d.tagName) },
     ...(transportsOf(d).length ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
-    // Always a pop-up of its own, after the times and costs.
-    { label: 'Starting location, extra content and leg number', optional: true, done: Boolean(d.extra || d.fromPlace || d.leg) },
+    // The optional text and image are always a pop-up of their own, after the times and costs.
+    { label: 'Custom', optional: true, done: Boolean(d.extra || d.image || d.leg) },
   ],
   // With a destination and ways to get there, the Travel tag needs each one's time and cost.
   pending: (d) => {
@@ -115,9 +115,9 @@ export const travel = {
       title: 'Tag and destination',
       inputs: [
         ['tagName', 'Tag name', 50, true, undefined, 'e.g. cdm-arrived, dopamine-land'],
+        ['fromPlace', 'Starting location (optional)', 100, false, undefined, 'e.g. Dopamine Hotel', 'Makes the tags like dh-to-ig-travel, for two routes to one place.'],
         ['dest', 'Destination (blank skips welcome text)', 200, false, undefined, 'e.g. Cajón Del Maipo'],
         CUSTOM_BOX,
-        ['image', 'Image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'A picture shown under the text. Leave blank for none.'],
       ],
     },
     ...(transportsOf(d).length
@@ -130,9 +130,9 @@ export const travel = {
           },
         ]
       : []),
-    { id: 'extra', title: 'Extra content', perPage: 3, inputs: [
-      ['fromPlace', 'Starting location (optional)', 100, false, undefined, 'e.g. Dopamine Hotel', 'Makes the tags like dh-to-ig-travel, for two routes to one place.'],
+    { id: 'extra', title: 'Custom', perPage: 3, inputs: [
       ['extra', 'Extra content (optional)', 1000, false, 'paragraph', 'Additional travel information, warnings, etc...'],
+      ['image', 'Image URL (optional)', 500, false, undefined, 'https://www.imageURL.com', 'A picture shown under the text. Leave blank for none.'],
       ['leg', 'Leg number (optional)', 3, false, undefined, 'e.g. 10', 'Only used to sort the /edit_clue list.'],
     ] },
   ],
