@@ -111,7 +111,7 @@ test('travel has tick boxes for the ways to get there inside its first pop-up, a
   const travel = TEMPLATES.travel;
   const d = { ...travel.initial({ tag: 'cdm' }), transports: ['taxi', 'bus'] };
   const m = editModal(ID, travel, 0, d);
-  assert.deepEqual(m.components.map((c) => c.component.custom_id), ['tagName', 'fromPlace', 'dest', 'transports', 'custom']);
+  assert.deepEqual(m.components.map((c) => c.component.custom_id), ['tagName', 'fromPlace', 'dest', 'transports', 'image']);
   const boxes = m.components[3].component;
   assert.equal(boxes.type, 22);
   assert.deepEqual(boxes.options.map((o) => o.value), ['taxi', 'bus', 'walking', 'custom']);
@@ -129,14 +129,15 @@ test('ticking boxes and submitting the first travel pop-up sets the transports',
   assert.equal(next.tagName, 'cdm');
 });
 
-test('all the times and costs share one pop-up, one box per transport and one for the custom emoji', () => {
+test('the custom name starts the times and costs pop-up, then one box per transport', () => {
   const travel = TEMPLATES.travel;
   assert.equal(modalPages(travel, travel.initial({ tag: 'x' })).length, 2);
   const all = { ...travel.initial({ tag: 'x' }), transports: ['taxi', 'bus', 'walking', 'custom'], custom: 'tuk tuk' };
   assert.equal(modalPages(travel, all).length, 3);
-  assert.deepEqual(pagesOf(travel, all)[1].map((i) => i[0]), ['t_taxi', 't_bus', 't_walking', 't_tuk tuk', 'customEmoji']);
+  assert.deepEqual(pagesOf(travel, all)[1].map((i) => i[0]), ['custom', 't_taxi', 't_bus', 't_walking', 't_tuk tuk']);
+  assert.deepEqual(pagesOf(travel, all)[2].map((i) => i[0]), ['customEmoji', 'extra', 'leg']);
   const two = { ...travel.initial({ tag: 'x' }), transports: ['taxi', 'bus'] };
-  assert.deepEqual(pagesOf(travel, two)[1].map((i) => i[0]), ['t_taxi', 't_bus', 'extra', 'image', 'leg']);
+  assert.deepEqual(pagesOf(travel, two)[1].map((i) => i[0]), ['t_taxi', 't_bus', 'extra', 'leg']);
 });
 
 test('leg-based cards ask for the leg number in the pop-up and are not ready without a number', () => {
