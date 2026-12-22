@@ -89,16 +89,12 @@ export const travel = {
   modalChoice: { key: 'transports', label: 'Ways to get there', options: TRANSPORTS, at: 2 },
   hint: 'Fill in the tag name to see the card.',
   extraPageLabel: 'Times and costs',
-  steps: (d) => {
-    const costs = Boolean(d.dest && transportsOf(d).length);
-    const pages = modalPages(travel, d).length;
-    return [
-      { label: 'Details', done: Boolean(d.tagName) },
-      ...(costs ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
-      // Extra content and the leg number spill onto a pop-up of their own when the costs page is full.
-      ...(pages > (costs ? 2 : 1) ? [{ label: 'Starting location, extra content and leg number', optional: true, done: Boolean(d.extra || d.fromPlace || d.leg) }] : []),
-    ];
-  },
+  steps: (d) => [
+    { label: 'Details', done: Boolean(d.tagName) },
+    ...(transportsOf(d).length ? [{ label: 'Times and costs', done: !travel.pending(d) }] : []),
+    // Always a pop-up of its own, after the times and costs.
+    { label: 'Starting location, extra content and leg number', optional: true, done: Boolean(d.extra || d.fromPlace || d.leg) },
+  ],
   // With a destination and ways to get there, the Travel tag needs each one's time and cost.
   pending: (d) => {
     const missing = d.dest ? transportsOf(d).filter((t) => !parseTimeCost(d[`t_${t}`]).time) : [];
@@ -134,7 +130,7 @@ export const travel = {
           },
         ]
       : []),
-    { id: 'extra', title: 'Extra content', inputs: [
+    { id: 'extra', title: 'Extra content', perPage: 3, inputs: [
       ['fromPlace', 'Starting location (optional)', 100, false, undefined, 'e.g. Dopamine Hotel', 'Makes the tags like dh-to-ig-travel, for two routes to one place.'],
       ['extra', 'Extra content (optional)', 1000, false, 'paragraph', 'Additional travel information, warnings, etc...'],
       ['leg', 'Leg number (optional)', 3, false, undefined, 'e.g. 10', 'Only used to sort the /edit_clue list.'],
