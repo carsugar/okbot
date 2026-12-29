@@ -14,7 +14,7 @@ test('create_clue offers every template as a choice and only needs the type', ()
   assert.deepEqual(TEMPLATE_CHOICES.map((c) => c.value), Object.keys(TEMPLATES));
   const type = CREATE_CLUE_COMMAND.options.find((o) => o.name === 'type');
   assert.equal(type.required, true);
-  assert.equal(type.choices.length, 9);
+  assert.equal(type.choices.length, 10);
   assert.deepEqual(CREATE_CLUE_COMMAND.options.map((o) => o.name), ['type']);
 });
 
@@ -39,6 +39,15 @@ test('face off is a general card with the face off banner and its own color', ()
   assert.equal(images(o)[0], `${ORIGIN}/img/face-off.webp?v=2`);
   assert.equal(o.embed.component.accent_color, 0xdb5500);
   assert.match(cardText(o), /Race to the line\./);
+});
+
+test('roadblock additional is just the instructions under the roadblock banner', () => {
+  const [o] = run('roadblockextra', { tagName: 'leg-4-rb-extra', body: 'Bring the rope.' });
+  assert.equal(o.tag, 'leg-4-rb-extra');
+  assert.equal(images(o)[0], `${ORIGIN}/img/roadblock.webp?v=2`);
+  assert.equal(o.embed.component.accent_color, 0xe00d12);
+  assert.match(cardText(o), /Bring the rope\./);
+  assert.doesNotMatch(cardText(o), /^#/m);
 });
 
 test('pit stop title spells out the leg as an ordinal and names the season', () => {

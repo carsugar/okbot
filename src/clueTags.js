@@ -16,7 +16,7 @@ export function tagOf(draft) {
 export const sameTag = (a, b) => a.toLowerCase().replace(/^test-/, '') === b.toLowerCase().replace(/^test-/, '');
 
 // How a saved clue reads in the /edit_clue list: its leg, kind and what it is about, like
-// "Leg 5 · Roadblock · Who wants to climb (Cajón del Maipo)". At most 100 characters.
+// "Leg 5 · Roadblock: Main Setup · Who wants to climb (Cajón del Maipo)". At most 100 characters.
 export function clueLabel(draft) {
   const template = TEMPLATES[draft?.type];
   if (!template) return '';

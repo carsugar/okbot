@@ -7,7 +7,7 @@ const rulesText = (d) =>
 
 export const roadblock = {
   id: 'roadblock',
-  label: 'Roadblock',
+  label: 'Roadblock: Main Setup',
   needs: [],
   hint: 'Fill in the title, location and clue to see the card.',
   initial: ({ leg }) => ({ leg: legStartValue(leg), title: '', location: '', image: '', rules: '', clue: '' }),

@@ -24,7 +24,7 @@ test('a tag matches with or without the test- prefix and in any case', () => {
 
 test('a saved clue reads with its leg, kind and what it is about', () => {
   const rb = { ...TEMPLATES.roadblock.initial({ leg: 5 }), type: 'roadblock', title: 'Who wants to climb', location: 'Cajón del Maipo', clue: 'x' };
-  assert.equal(clueLabel(rb), 'Leg 5 · Roadblock · Who wants to climb (Cajón del Maipo)');
+  assert.equal(clueLabel(rb), 'Leg 5 · Roadblock: Main Setup · Who wants to climb (Cajón del Maipo)');
   const pit = { ...TEMPLATES.pitstop.initial({ leg: 3 }), type: 'pitstop', location: 'Embalse Yeso' };
   assert.equal(clueLabel(pit), 'Leg 3 · Pit Stop · Embalse Yeso');
   const leg = { ...TEMPLATES.legstart.initial({ leg: 2 }), type: 'legstart', depCity: 'Santiago, Chile', destCity: 'Lima, Peru' };
